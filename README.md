@@ -57,4 +57,4 @@ The admin workspaces cover the connected records for products, categories, media
 
 ## Admin preview
 
-With the local server running, open [http://localhost:4173/#admin](http://localhost:4173/#admin). Until the public Supabase URL and anon key are configured in `supabase-config.js` and an admin account is invited, this page displays the secure project-connection setup screen rather than fabricated order data.
+With the local server running, open [http://localhost:4173/?admin-preview=1#admin](http://localhost:4173/?admin-preview=1#admin) to inspect the responsive dashboard. Its summary figures are illustrative, marked as sample data, and the preview exposes no record editing or customer data. Open [http://localhost:4173/#admin](http://localhost:4173/#admin) for the real sign-in flow. Connect Supabase and sign in to manage live restaurant data.

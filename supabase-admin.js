@@ -57,7 +57,7 @@
     const remoteOrders=ordersResult.data.map(mapOrder);
     const remoteCustomers=customersResult.data.map(customer=>{const related=remoteOrders.filter(order=>order.customer_id===customer.id);return {...customer,orders:related.length,paid:related.filter(order=>order.paymentStatus==="Paid").reduce((sum,order)=>sum+order.total,0)}});
     const settings={};for(const row of settingsResult.data){if(row.key==="delivery")settings.deliveryFee=row.value?.default_fee_pesewas==null?"":Number(row.value.default_fee_pesewas)/100;else settings[row.key]=row.value}
-    if(!liveChannel){liveChannel=client.channel("beebies-admin-live").on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>refresh()).on("postgres_changes",{event:"*",schema:"public",table:"payments"},()=>refresh()).subscribe()}
+    if(!liveChannel){liveChannel=client.channel("beebies-admin-live").on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>refresh()).on("postgres_changes",{event:"*",schema:"public",table:"payments"},()=>refresh()).on("postgres_changes",{event:"*",schema:"public",table:"reviews"},()=>refresh()).subscribe()}
     const ratings=reviewsResult.data.map(review=>Number(review.rating)).filter(rating=>rating>=1&&rating<=5);
     const averageRating=ratings.length?ratings.reduce((sum,rating)=>sum+rating,0)/ratings.length:null;
     return {orders:remoteOrders,menu:productsResult.data.map(mapProduct),customers:remoteCustomers,payments:paymentsResult.data,settings,averageRating};

@@ -248,7 +248,7 @@
   #view-admin .admin-promo-card button{align-self:flex-end;margin-top:0;padding:9px 12px;font-size:10px}
   #view-admin .admin-promo-card:after{display:none}
   #view-admin .admin-live-dot{position:absolute;top:12px;right:12px}
-  #view-admin .admin-bottom-nav{position:absolute;z-index:8;right:0;bottom:0;left:170px;display:grid;height:66px;grid-template-columns:repeat(5,1fr);padding:6px 4px max(6px,env(safe-area-inset-bottom));border-top:1px solid #efdfd1;background:#fffaf3;box-shadow:0 -5px 16px #5710180b}
+  #view-admin .admin-bottom-nav{position:absolute;z-index:8;right:0;bottom:0;left:0;display:grid;height:66px;grid-template-columns:repeat(5,1fr);padding:6px 4px max(6px,env(safe-area-inset-bottom));border-top:1px solid #efdfd1;background:#fffaf3;box-shadow:0 -5px 16px #5710180b}
   #view-admin .admin-bottom-nav button{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;border:0;background:transparent;color:#725b5d;font:500 9px "DM Sans",Arial,sans-serif}
   #view-admin .admin-bottom-nav button>span{position:relative;font:700 21px/1 Arial,sans-serif}
   #view-admin .admin-bottom-nav button.active{color:#8f111d;font-weight:750}
