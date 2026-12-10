@@ -17,6 +17,21 @@ Open `index.html` in a browser, or serve this folder with a local static web ser
 
 Orders, bookings, messages, menu edits, and settings are saved only in the current browser. Shared restaurant storage, admin sign-in, restaurant notifications, and online payment still need to be connected before accepting live orders.
 
+## Supabase connection status
+
+Connected to Supabase project `wxwdyojedjkcpselsblz` (eu-west-1) on 2026-12-10:
+
+- `.env` (gitignored) holds `DATABASE_URL` (transaction pooler, port 6543) and `DIRECT_URL` (session pooler, port 5432, used for migrations) plus `SUPABASE_URL=https://wxwdyojedjkcpselsblz.supabase.co`. Never commit `.env`.
+- Migration `20261209000100_management_foundation.sql` has been applied (36 public tables) and `supabase/seed.sql` has been run (3 categories, 3 site settings, 35 products). Applied via `supabase db push --db-url "$env:DIRECT_URL"`.
+- `supabase-config.js` has the project URL set. Still required before the browser/admin can read data: paste the anon/publishable key from Dashboard → Project Settings → API Keys into `anonKey` there (public and safe for browser use; never put the service-role key in browser code). This could not be fetched automatically because the locally stored Supabase CLI login belongs to a different account (Management API returns 403) — run `supabase login` with the account that owns this project if you want CLI key/function deploys.
+- GitHub: local git history is committed on `main` with origin `https://github.com/Movayworld/Beebies-Bite.git` (private). The first push was rejected (403) because the supplied fine-grained PAT has no Contents write permission on that repo. Regenerate it with Contents → Read and write (and Metadata → Read) for `Movayworld/Beebies-Bite`, then run `git push -u origin main`. Do not commit tokens or `.env`.
+
+Still to do before accepting live orders:
+
+1. Paste the anon/publishable key into `supabase-config.js` (above).
+2. Invite the owner in Supabase Authentication, then run the profile SQL in step 5 below.
+3. Deploy the Edge Functions (`create-order`, `init-paystack`, `verify-paystack`, `paystack-webhook`) and set server secrets (`SUPABASE_SERVICE_ROLE_KEY`, `PAYSTACK_SECRET_KEY`, `APP_SITE_URL`, etc.) with `supabase secrets set`; never expose them in browser code. Test Paystack in test mode first — do not accept live payments until verified.
+
 ## Supabase management foundation
 
 The management prompt requires real database-backed admin access and business records. This repository now includes the initial schema, restrictive row-level security policies, public media buckets, order status history, and an authenticated admin sign-in gate. The dashboard reads orders, products, customers, payment records, and website settings from Supabase after a verified owner/admin sign-in.
