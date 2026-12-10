@@ -47,9 +47,9 @@ from (values
  ('combos','early-bird-one','Early Bird Combo I','Jollof rice, fried rice, two pieces of fried chicken, and kelewele.',15000,1,'[]'),
  ('combos','power-lunch-one','Power Lunch Combo I','Waakye, kelewele, loaded fries, beef sauce, grilled chicken, and potato chips with peppered gizzards.',20000,2,'[]'),
  ('combos','power-lunch-two','Power Lunch Combo II','Banku with fried fish, potato chips with chicken pieces, goat light soup, and plain rice.',15000,3,'[]'),
- ('combos','early-bird-two','Early Bird Combo II','Assorted jollof and fried rice, grilled chicken, and potato chips with peppered gizzards.',22000,4,'[]'),
- ('combos','golden-hour-one','Golden Hour','A full Beebies spread with rice, stew, soup, kenkey, waakye, and kelewele.',25000,5,'[]'),
- ('combos','golden-hour-two','Golden Hour II','Yam and palava, rice with beef sauce, banku and okro, soup, chips, and kelewele.',25000,6,'[]')
+ ('combos','early-bird-two','Early Bird Combo II','Assorted jollof rice and fried rice, grilled chicken, and potato chips with peppered gizzard.',27000,4,'[]'),
+ ('combos','golden-hour-one','Golden Hour','Loaded fries, grilled chicken, assorted jollof, plain rice with vegetable stew, chicken soup, kenkey, waakye, and kelewele.',35000,5,'[]'),
+ ('combos','golden-hour-two','Golden Hour II','Boiled yam and palava, plain rice with beef sauce, banku and okro, goat light soup, chips with peppered gizzards, and kelewele.',30000,6,'[]')
 ) as p(category_slug,slug,name,description,price_pesewas,display_order,options)
 join public.menu_categories c on c.slug=p.category_slug
 on conflict (slug) do update set
@@ -68,7 +68,7 @@ from (values
  ('power-lunch-two','banku-fried-fish',1),('power-lunch-two','potato-chips-chicken',1),('power-lunch-two','goat-light-soup',1),('power-lunch-two','plain-rice-only',1),
  ('early-bird-two','assorted-jollof-fried-rice',1),('early-bird-two','grilled-chicken-only',1),('early-bird-two','potato-chips-gizzards',1),
  ('golden-hour-one','loaded-fries',1),('golden-hour-one','grilled-chicken-only',1),('golden-hour-one','assorted-jollof-fried-rice',1),('golden-hour-one','plain-rice-palava-stew',1),('golden-hour-one','chicken-light-soup',1),('golden-hour-one','beebies-kenkey-special',1),('golden-hour-one','special-zongo-waakye',1),('golden-hour-one','fried-plantain-kelewele',1),
- ('golden-hour-two','boiled-yam-palava-stew',1),('golden-hour-two','beef-sauce-only',1),('golden-hour-two','banku-okro-stew',1),('golden-hour-two','goat-light-soup',1),('golden-hour-two','potato-chips-gizzards',1),('golden-hour-two','fried-plantain-kelewele',1)
+ ('golden-hour-two','boiled-yam-palava-stew',1),('golden-hour-two','plain-rice-only',1),('golden-hour-two','beef-sauce-only',1),('golden-hour-two','banku-okro-stew',1),('golden-hour-two','goat-light-soup',1),('golden-hour-two','potato-chips-gizzards',1),('golden-hour-two','fried-plantain-kelewele',1)
 ) as components(combo_slug,product_slug,quantity)
 join public.products combo on combo.slug=components.combo_slug
 join public.products component on component.slug=components.product_slug
