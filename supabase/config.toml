@@ -1,0 +1,38 @@
+project_id = "beebies-bites"
+
+[api]
+enabled = true
+schemas = ["public", "storage", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[auth]
+enabled = true
+site_url = "http://localhost:4173"
+additional_redirect_urls = ["http://127.0.0.1:4173"]
+jwt_expiry = 3600
+enable_signup = false
+
+[storage]
+enabled = true
+file_size_limit = "20MiB"
+
+[db.seed]
+enabled = false
+sql_paths = ["./seed.sql"]
+
+[functions]
+verify_jwt = true
+
+[functions.create-order]
+verify_jwt = false
+
+[functions.init-paystack]
+verify_jwt = false
+
+[functions.verify-paystack]
+verify_jwt = false
+
+[functions.paystack-webhook]
+verify_jwt = false
+

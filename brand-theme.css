@@ -1,0 +1,29 @@
+:root {
+  --brand-gold: #ffb900;
+  --brand-maroon: #760b18;
+  --brand-red: #a90e22;
+  --brand-cream: #fff3dc;
+  --brand-ink: #4b1015;
+  --brand-navy: #760b18;
+  --blue: #760b18;
+  --blue-2: #a90e22;
+  --cream: #fff3dc;
+  --cream-2: #ffebca;
+  --yellow: #ffb900;
+  --ink: #4b1015;
+  --muted: #805d50;
+  --line: #760b182e;
+  color-scheme: light;
+}
+html, body { background: var(--brand-cream); color: var(--brand-ink); }
+.page-view, .menu-view, .order-view, .checkout-view, .product-dialog { color: var(--brand-ink); }
+.photo-unavailable { background: linear-gradient(135deg, #760b18, #a90e22); }
+.photo-unavailable:before { color: #fff3dc55; }
+.empty-state { background: #760b18; color: var(--brand-cream); }
+.empty-state h2 { color: var(--brand-gold); }
+.menu-view .empty-state { background: #fff9e9; color: #5e0c16; }
+.food-add, .primary-button { background-color: #a90e22; border-color: #a90e22; }
+.food-add:hover, .primary-button:hover { background-color: #760b18; border-color: #760b18; }
+.product-add-button, .added-view-cart, .place-order-button { background: #a90e22; }
+.product-detail-header, .checkout-header, .page-header { --blue: #760b18; --blue-2: #a90e22; }
+.catalogue-promises { max-width: 620px; margin: 24px auto 0; }

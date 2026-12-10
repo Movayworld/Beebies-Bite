@@ -1,0 +1,13 @@
+{
+  "name": "beebies-bite",
+  "version": "1.0.0",
+  "description": "A responsive Beebies Bites restaurant website. The home screen now follows the latest supplied reference: warm gold background, maroon and cream curved brand panel, Beebies logo, top navigation, food search, delivery call to action, original-brand capsule, and social link.",
+  "main": "admin-modules.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}

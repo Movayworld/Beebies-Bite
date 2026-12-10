@@ -1,0 +1,17 @@
+.fulfilment-box{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:16px 0;padding:13px;border:1px solid #ffffff38}
+.fulfilment-box legend{padding:0 6px;color:var(--yellow);font:italic 700 16px var(--serif)}
+.fulfilment-box label{display:flex;align-items:center;gap:7px;font-size:11px}
+.delivery-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.delivery-fields[hidden]{display:none}
+.photo-unavailable{display:grid;place-items:center;background:linear-gradient(135deg,#0b1a9b,#a90e22)}
+.photo-unavailable:before{content:"BEEBIES BITES";color:#fff3dc33;font:italic 700 20px var(--serif)}
+.empty-state{grid-column:1/-1;min-height:180px;display:grid;align-content:center;padding:25px;border:1px solid #ffffff30;background:#760b18}
+.empty-state h2{margin:0 0 8px;color:var(--yellow)}
+.empty-state p{color:#fff3dcb7}
+.combo-contents{margin:10px 0;color:#4b1015;font-size:12px}
+.combo-contents strong{font-family:var(--serif);font-style:italic;font-size:16px}
+.combo-contents ul{max-height:130px;overflow:auto;margin:8px 0 0;padding-left:20px;line-height:1.65}
+.food-add:disabled{opacity:.48;cursor:not-allowed}
+@media(max-width:600px){.delivery-fields{grid-template-columns:1fr}.fulfilment-box{gap:12px}}
+
+#navDrawer:not(.open),#cartDrawer:not(.open){visibility:hidden;pointer-events:none}#navDrawer.open,#cartDrawer.open{visibility:visible;pointer-events:auto}
