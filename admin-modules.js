@@ -3,7 +3,7 @@
     website:["Website Content","content_sections",["section_key","title","content","status","is_visible"],["section_key","title","content","status","is_visible","display_order"]],
     homepage:["Homepage & Sections","content_sections",["section_key","title","status","is_visible","display_order"],["section_key","title","content","status","is_visible","display_order"]],
     categories:["Menu Categories","menu_categories",["name","slug","description","is_visible","is_published","display_order"],["name","slug","description","icon","cover_asset_id","animation_asset_id","empty_message","is_visible","is_featured","is_published","display_order"]],
-    products:["Product Management","products",["name","price_pesewas","status","is_featured","is_published"],["category_id","name","slug","description","price_pesewas","primary_asset_id","status","is_featured","is_published","display_order"]],
+    products:["Product Management","products",["name","price_pesewas","status","is_featured","is_published"],["category_id","name","slug","description","price_pesewas","options","primary_asset_id","status","is_featured","is_published","display_order"]],
     media:["Media Library","media_assets",["file_name","folder","public_url","mime_type","byte_size","alt_text","created_at"],[]],
     branding:["Branding & SEO","site_settings",["key","value","updated_at"],["key","value"]],
     inventory:["Inventory","inventory_items",["name","unit","current_quantity","minimum_quantity","unit_cost_pesewas","is_active"],["name","unit","current_quantity","minimum_quantity","unit_cost_pesewas","is_active"]],
@@ -20,14 +20,14 @@
     support:["Support","",[],[]]
   };
   const esc=value=>String(value??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const jsonField=key=>["content","value","public_settings"].includes(key),boolField=key=>["is_visible","is_published","is_featured","is_enabled","is_active"].includes(key);
+  const jsonField=key=>["content","value","public_settings","options"].includes(key),boolField=key=>["is_visible","is_published","is_featured","is_enabled","is_active"].includes(key);
   const choices={status:{reviews:["pending","published","rejected"],contact_messages:["new","open","resolved","spam"],content_sections:["draft","published"],orders:["pending_payment","paid","received","preparing","ready","out_for_delivery","delivered","cancelled"],products:["available","sold_out","temporarily_unavailable","scheduled"]},role:["owner","admin","manager","staff","customer"],mode:["test","live"],provider:["paystack","resend","sailup"],channel:["email","sms"],discount_type:["percentage","fixed"]};
   const labelFor=key=>key.endsWith("_pesewas")?key.slice(0,-8).replaceAll("_"," ")+" (GHS)":key.replaceAll("_"," ");
   function control(key,value="",table=""){
     if(boolField(key))return '<label class="admin-module-check"><input data-field="'+key+'" type="checkbox" '+(value?"checked":"")+'> '+esc(labelFor(key))+'</label>';
     if(["category_id","primary_asset_id","cover_asset_id","animation_asset_id"].includes(key))return '<label>'+esc(labelFor(key))+'<select data-field="'+key+'"><option value="">No selection</option></select></label>';
     const list=choices[key]?.[table]||choices[key];if(list)return '<label>'+esc(key.replaceAll("_"," "))+'<select data-field="'+key+'">'+list.map(v=>'<option '+(String(value)===v?"selected":"")+'>'+esc(v)+'</option>').join("")+'</select></label>';
-    if(jsonField(key))return '<label>'+esc(key.replaceAll("_"," "))+'<textarea data-field="'+key+'" rows="3">'+esc(JSON.stringify(value??{},null,2))+'</textarea></label>';
+    if(jsonField(key))return '<label>'+esc(key.replaceAll("_"," "))+'<textarea data-field="'+key+'" rows="3">'+esc(JSON.stringify(value??(key==="options"?[]:{}),null,2))+'</textarea></label>';
     const type=["price_pesewas","minimum_order_pesewas","discount_value","usage_limit","current_quantity","minimum_quantity","unit_cost_pesewas","amount_pesewas","fee_pesewas","estimated_minutes","display_order","rating"].includes(key)?"number":key.endsWith("_at")||key.endsWith("_date")?"date":"text";
     const display=key.endsWith("_pesewas")&&value!==""&&value!==null?(Number(value)/100).toFixed(2):value??"";
     return '<label>'+esc(labelFor(key))+'<input data-field="'+key+'" type="'+type+'" '+(key.endsWith("_pesewas")?'step="0.01" min="0"':'')+' value="'+esc(display)+'"></label>';

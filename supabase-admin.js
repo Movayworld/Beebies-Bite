@@ -30,6 +30,9 @@
     const {data:profile,error:profileError}=await client.from("profiles").select("role,is_active,display_name").eq("id",session.user.id).maybeSingle();
     if(profileError){loginView("Could not verify your admin role. Check that the migration has been applied.");return false}
     if(!profile?.is_active||!['owner','admin'].includes(profile.role)){await deniedView();return false}
+    const profileButton=document.querySelector("[data-admin-profile]"),profileName=profileButton?.querySelector("span:nth-child(2)"),avatar=profileButton?.querySelector(".admin-avatar");
+    if(profileName){profileName.childNodes[0].textContent="Hello, "+(profile.display_name||session.user.email?.split("@")[0]||"Admin");const roleLabel=profileName.querySelector("small");if(roleLabel)roleLabel.textContent=profile.role==="owner"?"Restaurant Owner":"Administrator"}
+    if(avatar)avatar.textContent=(profile.display_name||session.user.email||"A").trim().charAt(0).toUpperCase();
     ready=true;
     if(typeof window.renderAdmin === "function")window.renderAdmin();
     return true;
@@ -42,19 +45,22 @@
   };
   async function loadSnapshot(){
     if(!ready||!client)throw new Error("Admin access is not authenticated.");
-    const [ordersResult,productsResult,customersResult,paymentsResult,settingsResult]=await Promise.all([
+    const [ordersResult,productsResult,customersResult,paymentsResult,settingsResult,reviewsResult]=await Promise.all([
       client.from("orders").select("*,order_items(*),payments(*)").is("deleted_at",null).order("created_at",{ascending:false}).limit(500),
       client.from("products").select("*,menu_categories(name,slug),media_assets(public_url)").is("deleted_at",null).order("display_order"),
       client.from("customers").select("id,name,email,phone,created_at").order("created_at",{ascending:false}).limit(1000),
       client.from("payments").select("id,order_id,provider,reference,amount_pesewas,currency,status,channel,created_at,verified_at").order("created_at",{ascending:false}).limit(1000),
-      client.from("site_settings").select("key,value")
+      client.from("site_settings").select("key,value"),
+      client.from("reviews").select("rating").eq("status","published")
     ]);
-    for(const result of [ordersResult,productsResult,customersResult,paymentsResult,settingsResult])if(result.error)throw result.error;
+    for(const result of [ordersResult,productsResult,customersResult,paymentsResult,settingsResult,reviewsResult])if(result.error)throw result.error;
     const remoteOrders=ordersResult.data.map(mapOrder);
     const remoteCustomers=customersResult.data.map(customer=>{const related=remoteOrders.filter(order=>order.customer_id===customer.id);return {...customer,orders:related.length,paid:related.filter(order=>order.paymentStatus==="Paid").reduce((sum,order)=>sum+order.total,0)}});
     const settings={};for(const row of settingsResult.data){if(row.key==="delivery")settings.deliveryFee=row.value?.default_fee_pesewas==null?"":Number(row.value.default_fee_pesewas)/100;else settings[row.key]=row.value}
     if(!liveChannel){liveChannel=client.channel("beebies-admin-live").on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>refresh()).on("postgres_changes",{event:"*",schema:"public",table:"payments"},()=>refresh()).subscribe()}
-    return {orders:remoteOrders,menu:productsResult.data.map(mapProduct),customers:remoteCustomers,payments:paymentsResult.data,settings};
+    const ratings=reviewsResult.data.map(review=>Number(review.rating)).filter(rating=>rating>=1&&rating<=5);
+    const averageRating=ratings.length?ratings.reduce((sum,rating)=>sum+rating,0)/ratings.length:null;
+    return {orders:remoteOrders,menu:productsResult.data.map(mapProduct),customers:remoteCustomers,payments:paymentsResult.data,settings,averageRating};
   }
   async function refresh(){try{if(!ready)return;const snapshot=await loadSnapshot();if(typeof window.applyRemoteAdminSnapshot==="function")window.applyRemoteAdminSnapshot(snapshot)}catch(error){console.error("Admin refresh failed",error)}}
   window.BBAdminAccess={open,isReady:()=>ready,requiresAuth:()=>Boolean(config.url&&config.anonKey),client:()=>client,loadSnapshot,retry:async()=>{window.__adminRemoteLoaded=false;await open()},refresh,signOut:async()=>{ready=false;window.__adminRemoteLoaded=false;if(liveChannel){await client.removeChannel(liveChannel);liveChannel=null}if(client)await client.auth.signOut()}};
