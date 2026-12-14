@@ -25,7 +25,7 @@ body{--blue:var(--brand-maroon);--blue-2:#9e1d2b;--cream:var(--brand-cream);--cr
 .reference-copy{position:absolute;z-index:4;top:20.5%;left:6.5%;width:47%;color:var(--brand-ink)}
 .reference-proof{display:flex;align-items:center;gap:9px;margin:0 0 4px;font:500 clamp(13px,1.55vw,17px)/1.2 "DM Sans",Arial,sans-serif}
 .proof-star{display:grid;width:33px;height:33px;place-items:center;background:var(--brand-red);color:var(--brand-cream);font:30px/1 Georgia,serif}
-.reference-title{display:grid;margin:0;color:#fff3df;font:900 clamp(50px,8.5vw,112px)/.91 "DM Sans",Arial,sans-serif;letter-spacing:-.065em;text-shadow:3px 4px 0 #9d1d2d,-3px -2px 0 #9d1d2d,7px 8px 0 #760b18,-6px 7px 0 #760b18}
+.reference-title{display:grid;margin:0;color:#fff; font:900 clamp(50px,8.5vw,112px)/.96 "DM Sans",Arial,sans-serif;letter-spacing:-.045em;text-shadow:none}
 .reference-copy *{font-style:normal!important}
 .reference-title span{display:block;white-space:nowrap}
 .reference-description{max-width:360px;margin:7.5vh 0 0 5px;padding:0 0 0 32px;border-left:2px solid var(--brand-red);color:#30130c;font:400 clamp(14px,1.8vw,18px)/1.45 "DM Sans",Arial,sans-serif}
@@ -89,7 +89,7 @@ body{--blue:var(--brand-maroon);--blue-2:#9e1d2b;--cream:var(--brand-cream);--cr
  .reference-copy{top:22%;left:5%;width:54%}
  .reference-proof{gap:6px;font-size:clamp(9px,2.5vw,13px)}
  .proof-star{width:25px;height:25px;font-size:22px}
- .reference-title{font-size:clamp(40px,11vw,74px);letter-spacing:-.07em;text-shadow:2px 3px 0 #9d1d2d,-2px -1px 0 #9d1d2d,4px 5px 0 #760b18,-4px 5px 0 #760b18}
+ .reference-title{font-size:clamp(40px,11vw,74px);letter-spacing:-.045em;text-shadow:none}
  .reference-description{max-width:190px;margin:6vh 0 0 3px;padding-left:13px;font-size:clamp(11px,3.3vw,14px);line-height:1.4}
  .delivery-link{margin:5.6vh 0 0 3px}
  .delivery-link .basket-icon{width:39px;height:39px;font-size:18px}

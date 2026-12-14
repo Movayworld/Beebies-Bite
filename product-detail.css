@@ -44,6 +44,12 @@
 .product-promises>div>span:first-child{font:800 24px/1 Georgia,serif}.product-promises>div>span+span{font:inherit}
 .product-promises i{width:1px;margin:6px 0;background:#a55543}
 
+@media(max-width:699px){
+ .product-dialog{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;background:#fff2d8}
+ .product-dialog form{min-height:0}
+ .product-detail-scroll{min-height:0;padding-bottom:env(safe-area-inset-bottom)}
+}
+
 .added-dialog{width:min(92vw,570px);height:auto;max-height:calc(100svh - 28px);border:1px solid #f5ddb0;border-radius:30px;box-shadow:0 20px 70px #19070c70}
 .added-modal{position:relative;max-height:calc(100svh - 28px);padding:30px 24px 24px;overflow:auto;background:#fff4de}
 .added-modal:before,.added-modal:after{position:absolute;z-index:0;width:165px;height:110px;border-radius:35% 60% 60% 30%;background:#770d1a;content:"";pointer-events:none}
