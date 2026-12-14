@@ -124,8 +124,22 @@ function updateSelectedLocation(lat,lon,label,source="map"){
  checkoutLocation={latitude:Number(lat),longitude:Number(lon),formatted_address:label||Number(lat).toFixed(5)+", "+Number(lon).toFixed(5),metadata:{source},captured_at:new Date().toISOString(),confirmed:true};
  if(checkoutMarker)checkoutMarker.setLngLat([lon,lat]);$("#checkoutAreaLabel").textContent=checkoutLocation.formatted_address;$("#deliveryLocationStatus").textContent="Location detected and confirmed: "+checkoutLocation.formatted_address;
 }
-function initDeliveryMap(){const host=$("#deliveryMap");if(!host||checkoutMap||!window.maplibregl)return;if(!geoapifyConfig.public_key){$("#deliveryLocationStatus").textContent="Map unavailable: ask the restaurant to add its public Geoapify key in admin settings.";return}
- checkoutMap=new maplibregl.Map({container:host,style:"https://maps.geoapify.com/v1/styles/osm-carto/style.json?apiKey="+encodeURIComponent(geoapifyConfig.public_key),center:[-0.187,5.603],zoom:11,attributionControl:true});checkoutMap.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");checkoutMarker=new maplibregl.Marker({color:"#8b0018",draggable:true}).setLngLat([-0.187,5.603]).addTo(checkoutMap);checkoutMap.on("click",async e=>{try{const place=await reverseGeocode(e.lngLat.lat,e.lngLat.lng);updateSelectedLocation(e.lngLat.lat,e.lngLat.lng,place?.formatted||"","map")}catch(error){$("#deliveryLocationStatus").textContent=error.message}});checkoutMarker.on("dragend",async()=>{const p=checkoutMarker.getLngLat();try{const place=await reverseGeocode(p.lat,p.lng);updateSelectedLocation(p.lat,p.lng,place?.formatted||"","map")}catch(error){$("#deliveryLocationStatus").textContent=error.message}});setTimeout(()=>checkoutMap?.resize(),100);
+function initDeliveryMap(){
+ const host=$("#deliveryMap"),status=$("#deliveryLocationStatus");
+ if(!host||checkoutMap)return;
+ if(!window.maplibregl){status.textContent="The map could not start. Refresh the page and try again.";return}
+ if(!geoapifyConfig.public_key){status.textContent="The restaurant has not configured its public map key yet.";return}
+ status.textContent="Loading the delivery map…";
+ try{
+  checkoutMap=new maplibregl.Map({container:host,style:"https://maps.geoapify.com/v1/styles/osm-carto/style.json?apiKey="+encodeURIComponent(geoapifyConfig.public_key),center:[-0.187,5.603],zoom:11,attributionControl:true});
+  checkoutMap.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
+  checkoutMarker=new maplibregl.Marker({color:"#8b0018",draggable:true}).setLngLat([-0.187,5.603]).addTo(checkoutMap);
+  checkoutMap.once("load",()=>{checkoutMap?.resize();status.textContent="Map ready. Tap the map or drag the pin to your delivery location."});
+  checkoutMap.on("error",event=>{console.warn("Delivery map failed to load",event.error);status.textContent="The map could not load. Check the Geoapify key and internet connection, then refresh."});
+  checkoutMap.on("click",async event=>{try{const place=await reverseGeocode(event.lngLat.lat,event.lngLat.lng);updateSelectedLocation(event.lngLat.lat,event.lngLat.lng,place?.formatted||"","map")}catch(error){status.textContent=error.message}});
+  checkoutMarker.on("dragend",async()=>{const point=checkoutMarker.getLngLat();try{const place=await reverseGeocode(point.lat,point.lng);updateSelectedLocation(point.lat,point.lng,place?.formatted||"","map")}catch(error){status.textContent=error.message}});
+  requestAnimationFrame(()=>checkoutMap?.resize());setTimeout(()=>checkoutMap?.resize(),250);
+ }catch(error){console.error("Delivery map could not be initialized",error);checkoutMap=null;checkoutMarker=null;status.textContent="The map could not start. Check the Geoapify key and refresh."}
 }
 function updateFulfilment(){
  renderCheckoutSummary();
