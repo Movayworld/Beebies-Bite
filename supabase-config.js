@@ -4,5 +4,6 @@
 // Paste the anon/publishable key from Dashboard -> Project Settings -> API Keys:
 window.BEEBIES_SUPABASE_CONFIG = {
   url: "https://wxwdyojedjkcpselsblz.supabase.co",
-  anonKey: "sb_publishable_l5UhQskUlPDquPRMIm9HSg_9IA7SlvZ"
+  anonKey: "sb_publishable_l5UhQskUlPDquPRMIm9HSg_9IA7SlvZ",
+  geoapifyKey: "f7ee5bc1e2734c60b974fe224a62f199"
 };

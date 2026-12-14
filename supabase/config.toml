@@ -21,10 +21,10 @@ file_size_limit = "20MiB"
 enabled = false
 sql_paths = ["./seed.sql"]
 
-[functions]
-verify_jwt = true
-
 [functions.create-order]
+verify_jwt = false
+
+[functions.create-reservation]
 verify_jwt = false
 
 [functions.init-paystack]

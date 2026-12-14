@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sendTemplate } from "../_shared/notifications.ts";
 
 const hex=(bytes:Uint8Array)=>[...bytes].map(value=>value.toString(16).padStart(2,"0")).join("");
 async function hmac(secret:string,message:Uint8Array){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-512"},false,["sign"]);return hex(new Uint8Array(await crypto.subtle.sign("HMAC",key,message)));}
@@ -48,6 +49,7 @@ Deno.serve(async request=>{
       if(payment&&payload.currency===payment.currency&&Number(payload.amount)===payment.amount_pesewas){
         const {error:settlementError}=await admin.rpc("settle_paystack_payment",{p_reference:payload.reference,p_transaction_id:String(payload.id),p_channel:String(payload.channel||"")});
         if(settlementError)throw settlementError;
+        const {data:order}=await admin.from("payments").select("order_id,orders(reference,customer_name,customer_phone,customer_email,total_pesewas)").eq("reference",payload.reference).maybeSingle();const details=order?.orders;if(details){const args={orderId:order.order_id,customerName:details.customer_name,customerPhone:details.customer_phone,customerEmail:details.customer_email,orderNumber:details.reference,orderTotal:"GH₵"+(details.total_pesewas/100).toFixed(2)};await Promise.allSettled([sendTemplate({event:"payment_received",...args}),sendTemplate({event:"payment_received_admin",...args})])}
       }else if(payment){
         await admin.from("provider_webhook_events").update({processed_at:new Date().toISOString(),error:"Currency or amount did not match the saved transaction."}).eq("provider","paystack").eq("event_id",eventId);
         return response(200,"Mismatch recorded for review");

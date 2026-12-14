@@ -31,10 +31,6 @@
 .product-dialog .combo-contents{margin:13px 0;color:#55212a}
 .product-dialog .combo-contents strong{font:700 14px "DM Sans",Arial,sans-serif}
 .product-dialog .combo-contents ul{max-height:94px;margin:5px 0 0;padding-left:18px;font:400 12px/1.45 "DM Sans",Arial,sans-serif}
-.product-note{display:block;margin:12px 0;color:#64101b;font:700 13px "DM Sans",Arial,sans-serif}
-.product-note textarea{display:none}
-.product-dialog #itemOptionWrap.has-options~.product-note{margin-top:4px}
-.product-dialog #itemOptionWrap.has-options~.product-note textarea{display:block;width:100%;min-height:44px;margin-top:6px;padding:10px;border:1px solid #e3cfad;border-radius:12px;background:#fff9ec;color:#401117;font:400 13px "DM Sans",Arial,sans-serif;resize:vertical}
 .product-quantity-label{margin:16px 0 8px;color:#68101b;font:800 16px "DM Sans",Arial,sans-serif}
 .product-quantity{display:flex;align-items:center;justify-content:space-between;width:min(245px,65%);height:59px;margin:0 auto 15px;padding:4px 18px;border:1px solid #f0dbb8;border-radius:34px;background:#ffebca;color:#5f0d19}
 .product-quantity button{width:34px;height:38px;border:0;background:transparent;color:#670e19;font:700 30px/1 "DM Sans",Arial,sans-serif;cursor:pointer}
@@ -45,7 +41,7 @@
 .product-add-button span{font-size:.86em}
 .product-promises{display:flex;align-items:stretch;justify-content:space-around;gap:8px;min-height:88px;margin:25px 0 0;padding:12px 5px;border-radius:25px;background:#ffebca;color:#69101a}
 .product-promises>div{display:grid;align-content:center;justify-items:center;gap:3px;text-align:center;font:500 12px/1.2 "DM Sans",Arial,sans-serif}
-.product-promises>div span{font:800 24px/1 Georgia,serif}
+.product-promises>div>span:first-child{font:800 24px/1 Georgia,serif}.product-promises>div>span+span{font:inherit}
 .product-promises i{width:1px;margin:6px 0;background:#a55543}
 
 .added-dialog{width:min(92vw,570px);height:auto;max-height:calc(100svh - 28px);border:1px solid #f5ddb0;border-radius:30px;box-shadow:0 20px 70px #19070c70}

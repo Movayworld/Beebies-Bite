@@ -154,9 +154,9 @@ body{--blue:var(--brand-maroon);--blue-2:#9e1d2b;--cream:var(--brand-cream);--cr
 .menu-view .category-tabs{display:flex;flex-wrap:nowrap;gap:10px;overflow-x:auto;padding:8px 0 15px;margin:0 0 11px;scrollbar-width:none}
 .menu-view .category-tabs::-webkit-scrollbar{display:none}
 .menu-view .category-tabs button{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;min-height:43px;padding:9px 17px;border:1.5px solid #8d3a3e;border-radius:28px;background:#fff3dc;color:#541019;font:500 13px "DM Sans",Arial,sans-serif;white-space:nowrap;transition:background .18s,border-color .18s,color .18s}
-.menu-view .category-tabs button[data-category="Main Dishes"]:before{content:"🍛";font-size:15px}
-.menu-view .category-tabs button[data-category="Extras"]:before{content:"🍌";font-size:15px}
-.menu-view .category-tabs button[data-category="Special Combos"]:before{content:"🍱";font-size:15px}
+.menu-view .category-tabs button[data-category]::before{content:none;display:none}
+.menu-view .category-tabs button .category-tab-image{width:22px;height:22px;flex:0 0 22px;border-radius:50%;object-fit:cover}
+.menu-view .category-tabs button.active .category-tab-image{outline:1px solid #fff3dc}
 .menu-view .category-tabs button.active{background:#7a0b18;border-color:#7a0b18;color:#fff3dc;box-shadow:0 3px 8px #5c07131c}
 .menu-view .category-tabs button:hover{background:#f3d984;color:#530b14;border-color:#7a0b18}
 .menu-view .category-tabs button.active:hover{background:#7a0b18;color:#fff3dc;border-color:#7a0b18}

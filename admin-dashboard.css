@@ -275,3 +275,5 @@
   #view-admin .admin-bottom-nav{left:0}
   #view-admin .admin-more-menu:not([hidden]){width:min(320px,calc(100% - 16px))}
 }
+
+.cms-content-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;border:1px solid #e9d5c2;border-radius:16px;padding:16px;margin:4px 0}.cms-content-fields legend{padding:0 7px;font-weight:700;color:#690d18}.cms-content-fields label small{display:block;font-size:11px;line-height:1.35;opacity:.72;margin:4px 0}.admin-cover-preview{display:block;width:130px;height:90px;object-fit:cover;border-radius:12px;border:1px solid #e9d5c2}.admin-integration-note{margin:12px 0 18px;padding:16px 18px;border:1px solid #e8d7c2;border-radius:16px;background:#fff4e4;color:#4d1017}.admin-integration-note p{margin:7px 0 0;line-height:1.5}

@@ -45,7 +45,7 @@ from (values
  ('extras','jollof-rice-only','Jollof Rice Only','Ghanaian jollof rice on its own.',3000,8,'[]'),
  ('extras','fried-rice-only','Fried Rice Only','Seasoned fried rice on its own.',3000,9,'[]'),
  ('combos','early-bird-one','Early Bird Combo I','Jollof rice, fried rice, two pieces of fried chicken, and kelewele.',15000,1,'[]'),
- ('combos','power-lunch-one','Power Lunch Combo I','Waakye, kelewele, loaded fries, beef sauce, grilled chicken, and potato chips with peppered gizzards.',20000,2,'[]'),
+ ('combos','power-lunch-one','Power Lunch Combo I','Waakye, kelewele, loaded fries, beef sauce, grilled chicken, and potato chips with peppered gizzard.',20000,2,'[]'),
  ('combos','power-lunch-two','Power Lunch Combo II','Banku with fried fish, potato chips with chicken pieces, goat light soup, and plain rice.',15000,3,'[]'),
  ('combos','early-bird-two','Early Bird Combo II','Assorted jollof rice and fried rice, grilled chicken, and potato chips with peppered gizzard.',27000,4,'[]'),
  ('combos','golden-hour-one','Golden Hour','Loaded fries, grilled chicken, assorted jollof, plain rice with vegetable stew, chicken soup, kenkey, waakye, and kelewele.',35000,5,'[]'),
@@ -60,17 +60,17 @@ insert into public.combos(product_id,featured)
 select id,slug in ('early-bird-one','power-lunch-one') from public.products where slug in ('early-bird-one','power-lunch-one','power-lunch-two','early-bird-two','golden-hour-one','golden-hour-two')
 on conflict (product_id) do nothing;
 
-insert into public.combo_items(combo_id,product_id,quantity)
-select combo.id,component.id,components.quantity
+insert into public.combo_items(combo_id,product_id,quantity,display_order)
+select combo.id,component.id,components.quantity,components.display_order
 from (values
- ('early-bird-one','jollof-rice-only',1),('early-bird-one','fried-rice-only',1),('early-bird-one','fried-chicken-only',2),('early-bird-one','fried-plantain-kelewele',1),
- ('power-lunch-one','special-zongo-waakye',1),('power-lunch-one','fried-plantain-kelewele',1),('power-lunch-one','loaded-fries',1),('power-lunch-one','beef-sauce-only',1),('power-lunch-one','grilled-chicken-only',1),('power-lunch-one','potato-chips-gizzards',1),
- ('power-lunch-two','banku-fried-fish',1),('power-lunch-two','potato-chips-chicken',1),('power-lunch-two','goat-light-soup',1),('power-lunch-two','plain-rice-only',1),
- ('early-bird-two','assorted-jollof-fried-rice',1),('early-bird-two','grilled-chicken-only',1),('early-bird-two','potato-chips-gizzards',1),
- ('golden-hour-one','loaded-fries',1),('golden-hour-one','grilled-chicken-only',1),('golden-hour-one','assorted-jollof-fried-rice',1),('golden-hour-one','plain-rice-palava-stew',1),('golden-hour-one','chicken-light-soup',1),('golden-hour-one','beebies-kenkey-special',1),('golden-hour-one','special-zongo-waakye',1),('golden-hour-one','fried-plantain-kelewele',1),
- ('golden-hour-two','boiled-yam-palava-stew',1),('golden-hour-two','plain-rice-only',1),('golden-hour-two','beef-sauce-only',1),('golden-hour-two','banku-okro-stew',1),('golden-hour-two','goat-light-soup',1),('golden-hour-two','potato-chips-gizzards',1),('golden-hour-two','fried-plantain-kelewele',1)
-) as components(combo_slug,product_slug,quantity)
+ ('early-bird-one','jollof-rice-only',1,1),('early-bird-one','fried-rice-only',1,2),('early-bird-one','fried-chicken-only',2,3),('early-bird-one','fried-plantain-kelewele',1,4),
+ ('power-lunch-one','special-zongo-waakye',1,1),('power-lunch-one','fried-plantain-kelewele',1,2),('power-lunch-one','loaded-fries',1,3),('power-lunch-one','beef-sauce-only',1,4),('power-lunch-one','grilled-chicken-only',1,5),('power-lunch-one','potato-chips-gizzards',1,6),
+ ('power-lunch-two','banku-fried-fish',1,1),('power-lunch-two','potato-chips-chicken',1,2),('power-lunch-two','goat-light-soup',1,3),('power-lunch-two','plain-rice-only',1,4),
+ ('early-bird-two','assorted-jollof-fried-rice',1,1),('early-bird-two','grilled-chicken-only',1,2),('early-bird-two','potato-chips-gizzards',1,3),
+ ('golden-hour-one','loaded-fries',1,1),('golden-hour-one','grilled-chicken-only',1,2),('golden-hour-one','assorted-jollof-fried-rice',1,3),('golden-hour-one','plain-rice-palava-stew',1,4),('golden-hour-one','chicken-light-soup',1,5),('golden-hour-one','beebies-kenkey-special',1,6),('golden-hour-one','special-zongo-waakye',1,7),('golden-hour-one','fried-plantain-kelewele',1,8),
+ ('golden-hour-two','boiled-yam-palava-stew',1,1),('golden-hour-two','plain-rice-only',1,2),('golden-hour-two','beef-sauce-only',1,3),('golden-hour-two','banku-okro-stew',1,4),('golden-hour-two','goat-light-soup',1,5),('golden-hour-two','potato-chips-gizzards',1,6),('golden-hour-two','fried-plantain-kelewele',1,7)
+) as components(combo_slug,product_slug,quantity,display_order)
 join public.products combo on combo.slug=components.combo_slug
 join public.products component on component.slug=components.product_slug
-on conflict (combo_id,product_id) do update set quantity=excluded.quantity;
+on conflict (combo_id,product_id) do update set quantity=excluded.quantity,display_order=excluded.display_order;
 
