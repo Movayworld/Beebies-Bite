@@ -47,7 +47,7 @@ const seedMenu=[
  {id:"golden-hour-one",name:"Golden Hour",price:350,category:"Special Combos",desc:"Loaded fries, grilled chicken, assorted jollof, plain rice with vegetable stew, chicken soup, kenkey, waakye, and kelewele.",photo:"jollof",contents:["Loaded Fries","Grilled Chicken","Assorted Jollof Rice","Plain Rice and Vegetable Stew","Chicken Soup","Special Beebies Kenkey","Special Zongo Waakye","Fried Plantain (Kelewele)"]},
  {id:"golden-hour-two",name:"Golden Hour II",price:300,category:"Special Combos",desc:"Boiled yam and palava, plain rice with beef sauce, banku and okro, goat light soup, chips with peppered gizzards, and kelewele.",photo:"okra",contents:["Boiled Yam and Palava Sauce","Plain Rice with Beef Sauce","Banku with Okro Stew","Goat Light Soup","Potato Chips with Peppered Gizzards","Fried Plantain (Kelewele)"]}
 ];
-const STORE={menu:"beebies.menu.v2",cart:"beebies.cart.v2",orders:"beebies.orders.v2",bookings:"beebies.bookings.v2",messages:"beebies.messages.v2",settings:"beebies.settings.v2"};
+const STORE={menu:"beebies.menu.v2",cart:"beebies.cart.v2",orders:"beebies.orders.v2",bookings:"beebies.bookings.v2",messages:"beebies.messages.v2",settings:"beebies.settings.v2",deliveryLocation:"beebies.delivery-location.v1"};
 const read=(key,fallback)=>{try{const value=localStorage.getItem(key);return value?JSON.parse(value):fallback}catch{return fallback}};
 const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{toast("Browser storage is full. Please remove older saved orders.")}};
 let overrides=read(STORE.menu,{});
@@ -119,10 +119,11 @@ function deliveryFee(){return isDelivery()?50:0}
 function pointInsideDeliveryBoundary(lon,lat){const ring=deliveryConfig?.allowed_boundary?.coordinates?.[0];if(!Array.isArray(ring)||ring.length<4)return false;let inside=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,yi]=ring[i],[xj,yj]=ring[j];if(((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi)+xi))inside=!inside}return inside}
 async function reverseGeocode(lat,lon){const key=geoapifyConfig.public_key;if(!key)throw new Error("The restaurant has not configured its Geoapify map key yet.");const response=await fetch("https://api.geoapify.com/v1/geocode/reverse?lat="+lat+"&lon="+lon+"&format=json&apiKey="+encodeURIComponent(key));if(!response.ok)throw new Error("Geoapify could not resolve that location.");const data=await response.json();return data.results?.[0]}
 function updateSelectedLocation(lat,lon,label,source="map"){
- if(!Array.isArray(deliveryConfig?.allowed_boundary?.coordinates?.[0])||deliveryConfig.allowed_boundary.coordinates[0].length<4){checkoutLocation=null;$("#deliveryLocationStatus").textContent="The restaurant still needs to configure its verified Accra delivery boundary in Admin → API Settings.";return}
- if(!pointInsideDeliveryBoundary(lon,lat)){checkoutLocation=null;$("#deliveryLocationStatus").textContent="This pin is outside the current Accra delivery boundary. Choose a location inside Accra.";$("#checkoutAreaLabel").textContent="Outside delivery area";return}
+ if(!Array.isArray(deliveryConfig?.allowed_boundary?.coordinates?.[0])||deliveryConfig.allowed_boundary.coordinates[0].length<4){checkoutLocation=null;$("#saveDeliveryLocation").disabled=true;$("#deliveryLocationStatus").textContent="The restaurant still needs to configure its verified Accra delivery boundary in Admin → API Settings.";return}
+ if(!pointInsideDeliveryBoundary(lon,lat)){checkoutLocation=null;$("#saveDeliveryLocation").disabled=true;$("#deliveryLocationStatus").textContent="This pin is outside the current delivery area. Choose a location inside Accra.";$("#checkoutAreaLabel").textContent="Outside delivery area";return}
  checkoutLocation={latitude:Number(lat),longitude:Number(lon),formatted_address:label||Number(lat).toFixed(5)+", "+Number(lon).toFixed(5),metadata:{source},captured_at:new Date().toISOString(),confirmed:true};
- if(checkoutMarker)checkoutMarker.setLngLat([lon,lat]);$("#checkoutAreaLabel").textContent=checkoutLocation.formatted_address;$("#deliveryLocationStatus").textContent="Location detected and confirmed: "+checkoutLocation.formatted_address;
+ const saveButton=$("#saveDeliveryLocation");if(saveButton){saveButton.disabled=false;saveButton.querySelector("span").textContent="Save this location"}
+ if(checkoutMarker)checkoutMarker.setLngLat([lon,lat]);$("#checkoutAreaLabel").textContent=checkoutLocation.formatted_address;$("#deliveryLocationStatus").textContent="Location confirmed: "+checkoutLocation.formatted_address+" Save it on this device to reuse it next time.";
 }
 function initDeliveryMap(){
  const host=$("#deliveryMap"),status=$("#deliveryLocationStatus");
@@ -134,12 +135,26 @@ function initDeliveryMap(){
   checkoutMap=new maplibregl.Map({container:host,style:"https://maps.geoapify.com/v1/styles/osm-carto/style.json?apiKey="+encodeURIComponent(geoapifyConfig.public_key),center:[-0.187,5.603],zoom:11,attributionControl:true});
   checkoutMap.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
   checkoutMarker=new maplibregl.Marker({color:"#8b0018",draggable:true}).setLngLat([-0.187,5.603]).addTo(checkoutMap);
-  checkoutMap.once("load",()=>{checkoutMap?.resize();status.textContent="Map ready. Tap the map or drag the pin to your delivery location."});
+  checkoutMap.once("load",()=>{checkoutMap?.resize();const saved=read(STORE.deliveryLocation,null);if(saved&&pointInsideDeliveryBoundary(Number(saved.longitude),Number(saved.latitude))){checkoutLocation={...saved,confirmed:true,metadata:{...(saved.metadata||{}),source:"saved"}};checkoutMarker?.setLngLat([saved.longitude,saved.latitude]);checkoutMap?.flyTo({center:[saved.longitude,saved.latitude],zoom:14,duration:0});$("#checkoutAreaLabel").textContent=saved.formatted_address||"Saved location";$("#saveDeliveryLocation").disabled=false;$("#saveDeliveryLocation span").textContent="Location saved";$("#locationPermission").textContent="Your saved delivery location is ready.";status.textContent="Saved location restored: "+(saved.formatted_address||"pin");}else status.textContent="Map ready. Tap the map or drag the pin to your delivery location."});
   checkoutMap.on("error",event=>{console.warn("Delivery map failed to load",event.error);status.textContent="The map could not load. Check the Geoapify key and internet connection, then refresh."});
-  checkoutMap.on("click",async event=>{try{const place=await reverseGeocode(event.lngLat.lat,event.lngLat.lng);updateSelectedLocation(event.lngLat.lat,event.lngLat.lng,place?.formatted||"","map")}catch(error){status.textContent=error.message}});
-  checkoutMarker.on("dragend",async()=>{const point=checkoutMarker.getLngLat();try{const place=await reverseGeocode(point.lat,point.lng);updateSelectedLocation(point.lat,point.lng,place?.formatted||"","map")}catch(error){status.textContent=error.message}});
+  checkoutMap.on("click",async event=>{checkoutLocation=null;$("#saveDeliveryLocation").disabled=true;status.textContent="Checking this delivery pin…";try{const place=await reverseGeocode(event.lngLat.lat,event.lngLat.lng);updateSelectedLocation(event.lngLat.lat,event.lngLat.lng,place?.formatted||"","map")}catch(error){status.textContent=error.message}});
+  checkoutMarker.on("dragend",async()=>{const point=checkoutMarker.getLngLat();checkoutLocation=null;$("#saveDeliveryLocation").disabled=true;status.textContent="Checking this delivery pin…";try{const place=await reverseGeocode(point.lat,point.lng);updateSelectedLocation(point.lat,point.lng,place?.formatted||"","map")}catch(error){status.textContent=error.message}});
   requestAnimationFrame(()=>checkoutMap?.resize());setTimeout(()=>checkoutMap?.resize(),250);
  }catch(error){console.error("Delivery map could not be initialized",error);checkoutMap=null;checkoutMarker=null;status.textContent="The map could not start. Check the Geoapify key and refresh."}
+}
+function renderSearchSuggestions(input){
+ const form=input.closest("form");if(!form)return;let list=form.querySelector(".search-suggestions");
+ if(!list){list=document.createElement("div");list.className="search-suggestions";list.setAttribute("role","listbox");form.appendChild(list)}
+ const query=input.value.trim().toLowerCase();
+ if(!query){list.hidden=true;list.innerHTML="";return}
+ const matches=menu.filter(item=>(item.name+" "+item.desc+" "+item.category).toLowerCase().includes(query)).slice(0,6);
+ list.innerHTML=matches.map(item=>'<button type="button" role="option" class="search-suggestion" data-search-pick="'+escapeHtml(item.id)+'"><span><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.category)+' · '+money(item.price)+'</small></span><b aria-hidden="true">›</b></button>').join("");list.hidden=!matches.length;
+}
+function saveDeliveryLocation(){
+ if(!checkoutLocation?.confirmed){toast("Choose and confirm a delivery pin before saving it.");return}
+ const saved={...checkoutLocation,saved_at:new Date().toISOString()};
+ try{localStorage.setItem(STORE.deliveryLocation,JSON.stringify(saved));$("#saveDeliveryLocation span").textContent="Location saved";$("#locationPermission").textContent="Saved on this device. You can reuse or change this pin next time.";$("#deliveryLocationStatus").textContent="Location saved: "+saved.formatted_address;$("#checkoutAreaLabel").textContent=saved.formatted_address;toast("Delivery location saved on this device.")}
+ catch(error){$("#deliveryLocationStatus").textContent="This browser could not save the location. Check its storage settings and try again."}
 }
 function updateFulfilment(){
  renderCheckoutSummary();
@@ -220,13 +235,27 @@ document.addEventListener("click",event=>{
 },true);
 $("#quickPicks").addEventListener("click",event=>{const button=event.target.closest("[data-add]");if(!button)return;const item=getItem(button.dataset.add);if(item&&item.available)addToCart(item,"","",1)});
 $("#categoryTabs").addEventListener("click",event=>{const button=event.target.closest("[data-category]");if(!button)return;activeCategory=button.dataset.category;$$("[data-category]",$("#categoryTabs")).forEach(tab=>tab.classList.toggle("active",tab===button));renderMenu()});
-$("#menuSearch").addEventListener("input",renderMenu);
+document.addEventListener("input",event=>{
+ const input=event.target.closest("#homeSearch input[name=query], #menuSearch");if(!input)return;
+ if(input.value.trim().toLowerCase()==="admin"){setView("admin");setTimeout(()=>$("#adminContent input[name=email]")?.focus(),80);return}
+ if(input.id==="menuSearch")renderMenu();
+ renderSearchSuggestions(input);
+});
+document.addEventListener("click",event=>{
+ const suggestion=event.target.closest("[data-search-pick]");if(!suggestion)return;
+ const item=getItem(suggestion.dataset.searchPick);if(!item)return;
+ const searchForm=suggestion.closest("form"),isHome=searchForm?.id==="homeSearch";
+ if(isHome){$("#menuSearch").value=item.name;setView("menu");renderMenu()}else{$("#menuSearch").value=item.name;renderMenu()}
+ document.querySelectorAll(".search-suggestions").forEach(list=>{list.hidden=true});
+});
+$("#menuSearch").addEventListener("keydown",event=>{if(event.key==="Escape")event.target.closest("form")?.querySelector(".search-suggestions")?.setAttribute("hidden","")});
 $("#menuSearchForm").addEventListener("submit",event=>{event.preventDefault();renderMenu()});
 document.addEventListener("click",event=>{
  if(event.target.closest("[data-open-checkout]")){if(!cart.length){toast("Add a meal before checkout.");return}$("#orderHeader").hidden=true;$("#orderStage").hidden=true;$("#checkoutStage").hidden=false;renderCheckoutSummary();window.scrollTo({top:0,behavior:"smooth"});return}
  if(event.target.closest("[data-back-order]")){$("#checkoutStage").hidden=true;$("#orderHeader").hidden=false;$("#orderStage").hidden=false;window.scrollTo({top:0,behavior:"smooth"});return}
  if(event.target.closest("[data-edit-delivery]")){const fields=$("#deliveryFields");fields.hidden=false;fields.querySelector('input[name="name"]').focus();initDeliveryMap();return}
  if(event.target.closest("#useCurrentLocation")){initDeliveryMap();const status=$("#locationPermission");if(!navigator.geolocation){status.textContent="Location services are not available in this browser. Select your pin on the map instead.";return}status.textContent="Requesting your location permission…";navigator.geolocation.getCurrentPosition(async position=>{const lat=position.coords.latitude,lon=position.coords.longitude;try{const place=await reverseGeocode(lat,lon);checkoutMap?.flyTo({center:[lon,lat],zoom:16,duration:1200});checkoutMarker?.setLngLat([lon,lat]);updateSelectedLocation(lat,lon,place?.formatted||"","gps");status.textContent="Location permission granted. You can move the marker to adjust it."}catch(error){status.textContent=error.message}},error=>{status.textContent=error.code===1?"Location permission was denied. Choose your pin on the map instead.":"We could not detect your location. Choose your pin on the map instead."},{enableHighAccuracy:true,timeout:15000,maximumAge:0});return}
+ if(event.target.closest("#saveDeliveryLocation")){saveDeliveryLocation();return}
  const viewButton=event.target.closest("[data-view]");if(viewButton){event.preventDefault();if($("#itemDialog").open)$("#itemDialog").close();if($("#addedDialog").open)$("#addedDialog").close();setView(viewButton.dataset.view);return}
  if(event.target.closest("[data-delivery-start]")){setView("order");const delivery=$("#checkoutForm input[name=orderType][value=Delivery]");if(delivery){delivery.checked=true;updateFulfilment()}return}
  if(event.target.closest("[data-open-nav]")){openPanel("navDrawer");return}

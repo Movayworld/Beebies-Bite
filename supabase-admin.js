@@ -12,14 +12,14 @@
   };
   const loginView = (message = "") => {
     const root=host(); if(!root)return;
-    root.innerHTML='<form class="admin-auth-card admin-login-card" id="adminLoginForm"><span class="admin-auth-mark">BB</span><p class="eyebrow">Beebies Bites · Management</p><h1>Admin sign in</h1><p>Use the email and password invited to this Supabase project.</p><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button type="submit">Sign in securely</button><p class="admin-auth-message" role="status">'+esc(message)+'</p></form>';
+    root.innerHTML='<form class="admin-auth-card admin-login-card" id="adminLoginForm"><span class="admin-auth-mark">BB</span><p class="eyebrow">Beebies Bites · Management</p><h1>Admin sign in</h1><p>Enter your Beebies Bites administrator credentials to continue.</p><label>Email<input name="email" type="email" autocomplete="username" value="giddelotabil30@gmail.com" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button type="submit">Sign in securely</button><p class="admin-auth-message" role="status">'+esc(message)+'</p></form>';
     root.querySelector("#adminLoginForm").addEventListener("submit",async event=>{
       event.preventDefault(); const button=event.currentTarget.querySelector("button"); button.disabled=true; button.textContent="Signing in…";
       const data=new FormData(event.currentTarget); const {error}=await client.auth.signInWithPassword({email:data.get("email"),password:data.get("password")});
       if(error){loginView(error.message);return} await open();
     });
   };
-  const deniedView = async () => {await client.auth.signOut();loginView("This account does not have an active owner or admin role.")};
+  const deniedView = async () => {await client.auth.signOut();loginView("This account is not yet enabled for Beebies Bites administration.")};
   async function open(){
     ready=false;
     if(!config.url||!config.anonKey||!window.supabase?.createClient){setupView();return false}

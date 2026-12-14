@@ -34,6 +34,10 @@
 .checkout-stage .delivery-location-picker #locationPermission{display:block;margin:0 2px 11px;color:#77584a;font:400 12px/1.4 "DM Sans",Arial,sans-serif}
 .checkout-stage .delivery-location-picker #deliveryMap{height:300px;min-height:260px;border:1px solid #ead9bd;border-radius:17px;background:#f2e4cf}
 .checkout-stage .delivery-location-picker #deliveryLocationStatus{display:block;margin:10px 2px 0;color:#64111e;font:500 12px/1.45 "DM Sans",Arial,sans-serif}
+.checkout-stage .delivery-location-picker .save-delivery-location{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;margin-top:12px;padding:10px 16px;border:1.5px solid #790d1a;border-radius:28px;background:transparent;color:#690d19;font:700 14px "DM Sans",Arial,sans-serif;cursor:pointer;transition:background .18s ease,color .18s ease}
+.checkout-stage .delivery-location-picker .save-delivery-location:hover:not(:disabled){background:#ffedc2}
+.checkout-stage .delivery-location-picker .save-delivery-location:disabled{border-color:#d5c5ad;color:#a59783;cursor:not-allowed}
+.checkout-stage .delivery-location-picker .save-delivery-location svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .checkout-contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .checkout-contact-grid label{display:grid;gap:5px;color:#59111b;font:600 12px "DM Sans",Arial,sans-serif}
 .checkout-contact-grid .wide{grid-column:1/-1}

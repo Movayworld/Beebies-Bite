@@ -33,6 +33,8 @@ on conflict (id) do update
 set role = 'owner', is_active = true;
 ```
 
+For the currently configured Beebies Bites admin account, the migration `migrations/20261214000900_assign_initial_owner.sql` assigns the existing `giddelotabil30@gmail.com` Auth user the active owner role. Apply it only after that Auth account exists. It does not create or change the password; set/reset the password in Supabase Auth and enter it only in the secure sign-in form. The site opens that sign-in form when `admin` is entered in either food search box, and the dashboard remains hidden until Supabase verifies both the login and owner role.
+
 ## Edge Functions
 
 The payment and order function sources are included:
