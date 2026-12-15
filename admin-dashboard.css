@@ -168,6 +168,11 @@
 #view-admin .admin-module-actions{display:flex;gap:5px;white-space:nowrap}
 #view-admin .admin-module-actions button{padding:5px 7px;border:1px solid #eadbcc;border-radius:6px;background:#fff7e9;color:#67101b;font:650 8px "DM Sans",Arial,sans-serif;cursor:pointer}
 #view-admin .admin-module-actions button[data-module-delete]{color:#a52828}
+#view-admin .admin-module-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;color:#805f57;font:600 10px "DM Sans",Arial,sans-serif}
+#view-admin .admin-module-pager div{display:flex;gap:8px}
+#view-admin .admin-module-pager button{min-height:32px;padding:0 12px;border:1px solid #eadbcc;border-radius:8px;background:#fff7e9;color:#67101b;font:700 10px "DM Sans",Arial,sans-serif;cursor:pointer}
+#view-admin .admin-module-pager button:disabled{opacity:.45;cursor:not-allowed}
+.reservation-availability-message{display:block;margin-top:4px;color:#7b4b42;font-size:11px;line-height:1.35}
 #view-admin .admin-record-dialog{width:min(560px,calc(100% - 24px));max-height:85vh;padding:20px;border:1px solid #e9d8c5;border-radius:14px;background:#fffaf2;color:#4b151c;box-shadow:0 20px 70px #25060d45}
 #view-admin .admin-record-dialog::backdrop{background:#26090dc4;backdrop-filter:blur(3px)}
 #view-admin .admin-record-dialog form{display:grid;gap:10px}

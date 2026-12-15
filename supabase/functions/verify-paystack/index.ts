@@ -16,7 +16,7 @@ Deno.serve(async request=>{
     const response=await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,{headers:{Authorization:`Bearer ${secret}`}});
     const result=await response.json();
     const verified=response.ok&&result.status&&result.data?.status==="success"&&Number(result.data.amount)===payment.amount_pesewas&&result.data.currency===payment.currency;
-    if(!verified){if(result.data?.status==="failed"||result.data?.status==="abandoned")await admin.from("payments").update({status:result.data.status,raw_response:{status:result.data.status}}).eq("id",payment.id);return json(402,{error:"The payment has not been verified as successful."});}
+    if(!verified){if(result.data?.status==="failed"||result.data?.status==="abandoned"){await admin.from("payments").update({status:result.data.status,raw_response:{status:result.data.status}}).eq("id",payment.id);await admin.from("coupon_redemptions").update({status:"released",reserved_until:null}).eq("order_id",payment.order_id).eq("status","reserved")}return json(402,{error:"The payment has not been verified as successful."});}
     const {error:settlementError}=await admin.rpc("settle_paystack_payment",{p_reference:reference,p_transaction_id:String(result.data.id),p_channel:String(result.data.channel||"")});
     if(settlementError){console.error("Payment settlement failed",settlementError.message);return json(500,{error:"Verified payment could not be recorded. Please contact the restaurant with your payment reference."});}
     const {data:order}=await admin.from("orders").select("reference").eq("id",payment.order_id).maybeSingle();
