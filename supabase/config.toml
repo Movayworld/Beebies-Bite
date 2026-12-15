@@ -24,6 +24,27 @@ sql_paths = ["./seed.sql"]
 [functions.create-order]
 verify_jwt = false
 
+[functions.validate-promotion]
+verify_jwt = false
+
+[functions.submit-review]
+verify_jwt = false
+
+[functions.subscribe-newsletter]
+verify_jwt = false
+
+[functions.unsubscribe-newsletter]
+verify_jwt = false
+
+[functions.send-newsletter-campaign]
+verify_jwt = false
+
+[functions.track-delivery]
+verify_jwt = false
+
+[functions.update-courier-location]
+verify_jwt = true
+
 [functions.create-reservation]
 verify_jwt = false
 

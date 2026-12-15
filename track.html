@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#790b1a">
+  <meta name="referrer" content="no-referrer">
+  <title>Track your delivery · Beebies Bites</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.css">
+  <style>
+    :root{color-scheme:light;--wine:#790b1a;--cream:#fff4df;--gold:#f5b800;--ink:#420710}
+    *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 Arial,sans-serif}
+    header{background:var(--wine);color:#fff;padding:20px max(20px,calc((100vw - 1000px)/2));display:flex;align-items:center;gap:16px}
+    header img{width:100px;height:72px;object-fit:contain}header h1{font:italic 30px/1.05 Georgia,serif;margin:0}header p{margin:4px 0 0;color:#ffe8b3}
+    main{width:min(100% - 28px,1000px);margin:24px auto}.tracking-card{background:#fffaf0;border:1px solid #efdcbf;border-radius:24px;padding:22px;box-shadow:0 8px 30px #4e101016}
+    .tracking-title{display:flex;justify-content:space-between;align-items:center;gap:16px}.tracking-title h2{font:italic 28px Georgia,serif;margin:0;color:var(--wine)}.pill{border-radius:999px;background:#ffe8b0;padding:7px 13px;font-weight:700;font-size:14px}
+    #trackingMessage{min-height:26px;color:#63454a;margin:10px 0}.tracking-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-top:12px}.map{min-height:420px;border-radius:18px;overflow:hidden;background:#f0e0c4}.delivery-info{background:#fff2dc;border:1px solid #f1dfc4;border-radius:18px;padding:18px}.delivery-info h3{margin:0 0 8px;color:var(--wine)}.delivery-info p{margin:8px 0}.location-status{font-weight:700;color:var(--wine)}.updated{font-size:13px;color:#75615b}.retry{border:0;border-radius:999px;background:var(--wine);color:white;padding:12px 18px;font-weight:bold;cursor:pointer}
+    @media(max-width:700px){header{padding:16px}header img{width:82px;height:64px}header h1{font-size:25px}.tracking-grid{grid-template-columns:1fr}.map{min-height:340px}.tracking-card{padding:16px}.tracking-title h2{font-size:24px}}
+  </style>
+</head>
+<body>
+  <header><img src="assets/beebies-logo-burgundy.png" alt="Beebies Bites"><div><h1>Good Food. Great Mood.</h1><p>Your delivery, as it happens.</p></div></header>
+  <main><section class="tracking-card">
+    <div class="tracking-title"><h2>Live delivery tracking</h2><span id="orderReference" class="pill">Loading order…</span></div>
+    <p id="trackingMessage" role="status">Connecting to your delivery…</p>
+    <div class="tracking-grid"><div id="trackingMap" class="map" aria-label="Map showing courier and delivery location"></div>
+      <aside class="delivery-info"><h3>Delivery update</h3><p id="orderStatus">Checking your order status…</p><p id="deliveryAddress"></p><p id="courierStatus" class="location-status">Waiting for courier location…</p><p id="distanceText"></p><p id="lastUpdated" class="updated"></p><button id="retryTracking" class="retry" type="button">Refresh location</button></aside>
+    </div>
+  </section></main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="track.js"></script>
+</body>
+</html>

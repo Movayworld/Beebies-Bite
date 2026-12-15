@@ -130,14 +130,16 @@ body{--blue:var(--brand-maroon);--blue-2:#9e1d2b;--cream:var(--brand-cream);--cr
 .menu-search button{position:relative;flex:0 0 42px;height:42px;border:0;border-radius:50%;background:transparent;cursor:pointer}
 .menu-search button span{position:absolute;left:10px;top:9px;width:17px;height:17px;border:2.5px solid var(--brand-ink);border-radius:50%}
 .menu-search button span:after{position:absolute;right:-7px;bottom:-4px;width:8px;height:2.5px;border-radius:3px;background:var(--brand-ink);transform:rotate(48deg);content:""}
-.search-suggestions{position:absolute;z-index:100;top:calc(100% + 9px);right:0;left:0;max-height:min(330px,55vh);overflow:auto;padding:7px;border:1px solid #ecd9b8;border-radius:17px;background:var(--brand-cream);box-shadow:0 12px 32px #41081035}
+.search-suggestions{position:absolute;z-index:100;top:calc(100% + 11px);right:0;left:auto;width:min(390px,calc(100vw - 32px));max-height:min(410px,65vh);overflow:auto;padding:9px;border:1px solid #ead7b5;border-radius:20px;background:#fff8e9;box-shadow:0 18px 45px #3a080f3b;overscroll-behavior:contain}
 .search-suggestions[hidden]{display:none}
-.search-suggestion{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:51px;padding:8px 11px;border:0;border-radius:12px;background:transparent;color:var(--brand-ink);text-align:left;cursor:pointer}
+.search-suggestion{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:11px;width:100%;min-height:68px;padding:9px 10px;border:0;border-bottom:1px solid #eadcc3;border-radius:13px;background:transparent;color:var(--brand-ink);text-align:left;cursor:pointer}
+.search-suggestion:last-child{border-bottom:0}
 .search-suggestion:hover,.search-suggestion:focus-visible{outline:0;background:#ffedbf}
-.search-suggestion>span{display:grid;gap:3px;min-width:0}
-.search-suggestion strong{overflow:hidden;color:var(--brand-maroon);font:700 13px/1.2 "DM Sans",Arial,sans-serif;text-overflow:ellipsis;white-space:nowrap}
-.search-suggestion small{color:#78564c;font:500 11px/1.2 "DM Sans",Arial,sans-serif}
-.search-suggestion>b{color:var(--brand-maroon);font:700 22px/1 Arial,sans-serif}
+.search-suggestion-image{display:block;width:44px;height:44px;aspect-ratio:1;object-fit:cover;border:2px solid #fff0cc;border-radius:50%;background:#f3dfb8;box-shadow:0 2px 8px #4c10151c}
+.search-suggestion-copy{display:grid;gap:5px;min-width:0;align-content:center}
+.search-suggestion strong{display:-webkit-box;overflow:hidden;color:var(--brand-maroon);font:700 14px/1.3 "DM Sans",Arial,sans-serif;text-overflow:ellipsis;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.search-suggestion small{overflow:hidden;color:#78564c;font:500 11px/1.25 "DM Sans",Arial,sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.search-suggestion-price{align-self:center;justify-self:end;padding:6px 8px;border-radius:18px;background:#f7e4b7;color:#65101a;font:700 11px/1 "DM Sans",Arial,sans-serif;white-space:nowrap}
 .menu-cart-button{position:relative;display:grid;width:54px;height:54px;place-items:center;border:1.5px solid var(--brand-maroon);border-radius:50%;background:transparent;color:var(--brand-maroon);cursor:pointer}
 .menu-cart-button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .menu-cart-button .cart-count{position:absolute;right:-3px;top:-4px;display:grid;min-width:23px;height:23px;place-items:center;margin:0;padding:0 5px;border-radius:50%;background:var(--brand-red);color:#fff3dc;font:700 11px "DM Sans",Arial,sans-serif}
@@ -209,6 +211,11 @@ body{--blue:var(--brand-maroon);--blue-2:#9e1d2b;--cream:var(--brand-cream);--cr
  .menu-search button{flex-basis:30px;height:32px}
  .menu-search button span{left:6px;top:6px;width:14px;height:14px}
  .menu-cart-button{width:44px;height:44px;flex:0 0 44px}
+ .menu-search .search-suggestions{right:-53px;width:min(370px,calc(100vw - 24px));max-height:58vh}
+ .search-suggestion{grid-template-columns:42px minmax(0,1fr) auto;gap:9px;min-height:64px;padding:8px}
+ .search-suggestion-image{width:40px;height:40px}
+ .search-suggestion strong{font-size:13px}
+ .search-suggestion-price{padding:6px 7px;font-size:10px}
  .menu-hero{min-height:340px}
  .menu-hero:before{top:-43%;left:-15%;width:75%;height:70%}
  .menu-hero-copy{width:68%;padding:35px 0 21px 22px}

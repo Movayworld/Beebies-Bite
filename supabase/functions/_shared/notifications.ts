@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const json=(status:number,body:unknown)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json"}});
 const adminClient=()=>createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false}});
-async function providerKey(db:ReturnType<typeof adminClient>,provider:string){
+export async function providerKey(db:ReturnType<typeof adminClient>,provider:string){
  const env=Deno.env.get(provider.toUpperCase()+"_API_KEY");if(env)return env;
  const [{data:row},{data:secret}]=await Promise.all([db.from("integration_settings").select("status,public_settings").eq("provider",provider).maybeSingle(),db.from("integration_secrets").select("ciphertext,nonce,auth_tag").eq("provider",provider).maybeSingle()]);
  if(!secret||!Deno.env.get("INTEGRATION_ENCRYPTION_KEY"))return null;
@@ -12,17 +12,24 @@ async function providerKey(db:ReturnType<typeof adminClient>,provider:string){
  const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:Uint8Array.from(atob(secret.nonce),c=>c.charCodeAt(0))},key,cipher);
  return new TextDecoder().decode(plain);
 }
-export async function sendTemplate(args:{event:string;orderId?:string;reservationId?:string;customerName?:string;customerPhone?:string;customerEmail?:string;orderNumber?:string;orderTotal?:string;orderStatus?:string;reservationDate?:string;reservationTime?:string;guestCount?:string;forceRecipient?:string;}){
+export async function sendEmailDirect(args:{to:string;subject:string;html:string;idempotencyKey:string;purpose:string;}){
+ const db=adminClient(),inserted=await db.from("notification_logs").insert({channel:"email",recipient:args.to,purpose:args.purpose,provider:"resend",idempotency_key:args.idempotencyKey,status:"queued"}).select("id").single();
+ if(inserted.error){if(inserted.error.code==="23505")return {status:"already_sent"};throw inserted.error}
+ try{const apiKey=await providerKey(db,"resend"),{data:settings}=await db.from("integration_settings").select("public_settings").eq("provider","resend").maybeSingle(),email=settings?.public_settings?.sender_email,from=Deno.env.get("RESEND_FROM_EMAIL")||(email?`${settings?.public_settings?.sender_name||"Beebies Bites"} <${email}>`:"");if(!apiKey)throw new Error("Resend API key is not configured");if(!from)throw new Error("Verified sender email is not configured");const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+apiKey,"Content-Type":"application/json","Idempotency-Key":args.idempotencyKey},body:JSON.stringify({from,to:[args.to],subject:args.subject,html:args.html})}),payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.message||payload.error||"Resend rejected the email");await db.from("notification_logs").update({status:"sent",provider_message_id:payload.id||null}).eq("id",inserted.data.id);return {status:"sent",id:payload.id||null}}
+ catch(error){const message=error instanceof Error?error.message:"Email delivery failed";await db.from("notification_logs").update({status:"failed",error:message}).eq("id",inserted.data.id);return {status:"failed",error:message}}
+}
+export async function sendTemplate(args:{event:string;orderId?:string;reservationId?:string;customerName?:string;customerPhone?:string;customerEmail?:string;orderNumber?:string;orderTotal?:string;orderStatus?:string;reservationDate?:string;reservationTime?:string;guestCount?:string;reviewUrl?:string;unsubscribeUrl?:string;trackingUrl?:string;forceRecipient?:string;forceChannel?:"email"|"sms";dedupeKey?:string;}){
  const db=adminClient();const {data:template}=await db.from("notification_templates").select("*").eq("template_key",args.event).eq("is_enabled",true);
- const vars:Record<string,string>={customer_name:args.customerName||"there",order_number:args.orderNumber||"",order_total:args.orderTotal||"",order_status:args.orderStatus||"",delivery_fee:"GH₵50.00",reservation_date:args.reservationDate||"",reservation_time:args.reservationTime||"",guest_count:args.guestCount||"",restaurant_name:"Beebies Bites"};
+ const vars:Record<string,string>={customer_name:args.customerName||"there",order_number:args.orderNumber||"",order_total:args.orderTotal||"",order_status:args.orderStatus||"",delivery_fee:"GH₵40.00",review_url:args.reviewUrl||"",unsubscribe_url:args.unsubscribeUrl||"",tracking_url:args.trackingUrl||"",reservation_date:args.reservationDate||"",reservation_time:args.reservationTime||"",guest_count:args.guestCount||"",restaurant_name:"Beebies Bites"};
  const htmlEscape=(value:string)=>value.replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]!));const replace=(input:string,html=false)=>input.replace(/{{([a-z_]+)}}/g,(_,key)=>html?htmlEscape(vars[key]||""):vars[key]||"");const results=[] as Record<string,unknown>[];
  for(const t of template||[]){
-  const allAdminRecipients=t.channel==="sms"?await db.from("admin_notification_recipients").select("phone,events").eq("is_active",true):null;
   const eventKey=args.event.startsWith("reservation")?"reservation":args.event.includes("cancel")?"cancellation":args.event.includes("delivered")||args.event.includes("delivery_completed")?"delivery_completed":args.event.includes("courier_assignment")?"courier_assignment":args.event.includes("payment")?"payment":"new_order";
-  const customerEvent=args.event.startsWith("reservation")||args.event.startsWith("order_")||args.event.startsWith("payment_")||args.event==="courier_assignment";
-  const adminTemplate=args.event.endsWith("_admin"),targets=args.forceRecipient?[args.forceRecipient]:t.channel==="sms"?adminTemplate?(allAdminRecipients?.data||[]).filter(r=>r.events?.[eventKey]).map(r=>r.phone):customerEvent&&args.customerPhone?[args.customerPhone]:[]:customerEvent&&args.customerEmail?[args.customerEmail]:[];
+  const customerEvent=args.event.startsWith("reservation")||args.event.startsWith("order_")||args.event.startsWith("payment_")||args.event==="courier_assignment",adminTemplate=args.event.endsWith("_admin");
+  if(args.forceChannel&&t.channel!==args.forceChannel)continue;
+  const allAdminRecipients=adminTemplate?await db.from("admin_notification_recipients").select("phone,email,events").eq("is_active",true):null;
+  const targets=args.forceRecipient?[args.forceRecipient]:adminTemplate?(allAdminRecipients?.data||[]).filter(r=>r.events?.[eventKey]).map(r=>t.channel==="sms"?r.phone:r.email).filter(Boolean):t.channel==="sms"?customerEvent&&args.customerPhone?[args.customerPhone]:[]:customerEvent&&args.customerEmail?[args.customerEmail]:[];
   for(const recipient of [...new Set(targets)]){
-   const idempotency=`${t.channel}:${args.event}:${args.orderId||args.reservationId||"event"}:${recipient}`;
+   const idempotency=`${t.channel}:${args.event}:${args.dedupeKey||args.orderId||args.reservationId||recipient}:${recipient}`;
    const {data:existing}=await db.from("notification_logs").select("id,status").eq("idempotency_key",idempotency).maybeSingle();if(existing&&existing.status!=="failed"){results.push({channel:t.channel,recipient,status:existing.status});continue}
    let logId=existing?.id;if(existing){await db.from("notification_logs").update({status:"queued",error:null}).eq("id",logId!)}else{const inserted=await db.from("notification_logs").insert({channel:t.channel,recipient,purpose:args.event,order_id:args.orderId||null,reservation_id:args.reservationId||null,provider:t.channel==="sms"?"sailup":"resend",idempotency_key:idempotency,status:"queued"}).select("id").single();if(inserted.error)continue;logId=inserted.data.id}
    try{
